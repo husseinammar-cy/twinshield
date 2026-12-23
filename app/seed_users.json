@@ -1,0 +1,23 @@
+{
+  "_comment": "FAKE lab data only. Passwords and TOTP secrets are here on purpose so the tests can log in.",
+  "portal_users": [
+    {"username": "hr1",        "password": "Hr-Lab-7319!",     "role": "hr",      "totp": "JBSWY3DPEHPK3PXP"},
+    {"username": "fin1",       "password": "Fin-Lab-4826!",    "role": "finance", "totp": "KRSXG5CTMVRXEZLU"},
+    {"username": "it1",        "password": "It-Lab-9054!",     "role": "it",      "totp": "MFRGGZDFMZTWQ2LK"},
+    {"username": "remote1",    "password": "Remote-Lab-2261!", "role": "hr",      "totp": "GEZDGNBVGY3TQOJQ"},
+    {"username": "lockme",     "password": "Lock-Lab-5555!",   "role": "hr",      "totp": "ONSWG4TFORZW4ZLU"},
+    {"username": "svc_report", "password": "Winter2024!",      "role": "it",      "totp": ""}
+  ],
+  "directory": [
+    ["Ali Hassan",  "HR officer"],
+    ["Sara Kareem", "Finance accountant"],
+    ["Omar Saleh",  "IT support"],
+    ["Noor Jabbar", "HR (remote)"],
+    ["svc_report",  "Reporting service account"]
+  ],
+  "admin_shell_users": {
+    "it1":        {"unix_user": "lab_it1"},
+    "svc_report": {"unix_user": "lab_svc_report"}
+  },
+  "finance_summary": [["2026-Q1", 120500], ["2026-Q2", 131200], ["2026-Q3", 127900]]
+}

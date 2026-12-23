@@ -1,0 +1,68 @@
+%YAML 1.1
+---
+# suricata-lab.yaml - a SMALL Suricata config for the lab (inline IPS, NFQUEUE).
+# Started by scripts/stage3_suricata.sh inside a fw namespace.
+
+vars:
+  address-groups:
+    HOME_NET: "[10.0.0.0/8]"
+    EXTERNAL_NET: "!$HOME_NET"
+    USERS_NET: "10.0.10.0/24"
+    DMZ_NET: "10.0.20.0/24"
+    SERVERS_NET: "10.0.30.0/24"
+  port-groups:
+    HTTP_PORTS: "8080"
+
+# The fw is a router, so treat both sides as "home" for flow direction.
+host-mode: router
+
+classification-file: /etc/suricata/classification.config
+reference-config-file: /etc/suricata/reference.config
+
+# Write alerts and drops as JSON lines (one event per line) to eve.json.
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - drop:
+            alerts: yes
+        - stats:
+            totals: yes
+
+# Write engine counters (packets, invalid checksums ...) every 5 seconds.
+stats:
+  enabled: yes
+  interval: 5
+
+logging:
+  default-log-level: info
+  outputs:
+    - console:
+        enabled: no
+    - file:
+        enabled: yes
+        filename: suricata.log
+
+# NFQUEUE settings. "accept" = Suricata gives the verdict, then the packet
+# continues in nftables. fail-open: no = if the queue is full, do NOT let
+# packets pass without inspection (fail-closed).
+nfq:
+  mode: accept
+  fail-open: no
+
+app-layer:
+  protocols:
+    http:
+      enabled: yes
+
+# Checksums: we keep validation ON and fix the cause instead
+# (tx checksum offload is turned off on the veth links, see Stage 3).
+stream:
+  checksum-validation: yes
+  inline: auto
+
+unix-command:
+  enabled: no

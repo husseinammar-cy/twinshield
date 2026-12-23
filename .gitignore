@@ -1,0 +1,8 @@
+state/
+.sandbox/
+__pycache__/
+*.pyc
+*.log
+*.pid
+results/
+final.log

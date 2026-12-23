@@ -1,0 +1,788 @@
+{
+ "generated": "2026-12-20 00:47:05",
+ "live": {
+  "hash_ok": true,
+  "live_hash": "31f635a3dd33c58e",
+  "approved_hash": "31f635a3dd33c58e",
+  "suricata": true,
+  "fixes": [
+   "SUR_SQLI_STRONG",
+   "ACL_REMOVE_SVC_SALARIES"
+  ]
+ },
+ "zones": [
+  {
+   "id": "internet",
+   "label": "INTERNET",
+   "sub": "attacker 203.0.113.0/24",
+   "role": "threat"
+  },
+  {
+   "id": "users",
+   "label": "USERS",
+   "sub": "hr \u00b7 finance \u00b7 it  10.0.10.0/24",
+   "role": "trusted"
+  },
+  {
+   "id": "dmz",
+   "label": "DMZ",
+   "sub": "portal  10.0.20.10",
+   "role": "edge"
+  },
+  {
+   "id": "servers",
+   "label": "SERVERS",
+   "sub": "file + db  10.0.30.10",
+   "role": "crown"
+  },
+  {
+   "id": "mgmt",
+   "label": "MGMT",
+   "sub": "admin  10.0.99.0/24",
+   "role": "admin"
+  }
+ ],
+ "edges": [
+  {
+   "from": "internet",
+   "to": "dmz",
+   "label": "tcp/8080",
+   "kind": "allow",
+   "active": true
+  },
+  {
+   "from": "users",
+   "to": "dmz",
+   "label": "tcp/8080",
+   "kind": "allow",
+   "active": true
+  },
+  {
+   "from": "users",
+   "to": "servers",
+   "label": "@role_hr 8000",
+   "kind": "session",
+   "active": false
+  },
+  {
+   "from": "users",
+   "to": "servers",
+   "label": "@role_finance 8000,5432",
+   "kind": "session",
+   "active": false
+  },
+  {
+   "from": "users",
+   "to": "servers",
+   "label": "@role_it all",
+   "kind": "session",
+   "active": false
+  },
+  {
+   "from": "mgmt",
+   "to": "servers",
+   "label": "admin",
+   "kind": "allow",
+   "active": true
+  },
+  {
+   "from": "internet",
+   "to": "servers",
+   "label": "tcp/2222",
+   "kind": "deny",
+   "active": false
+  }
+ ],
+ "roles": {
+  "role_hr": [],
+  "role_finance": [],
+  "role_it": []
+ },
+ "quarantine": [],
+ "attack": {
+  "namespace": "twin_internet",
+  "started": 1797626325.1236207,
+  "ended": 1797626342.6731062,
+  "steps": {
+   "recon": {
+    "result": "success",
+    "open": {
+     "10.0.20.10": [
+      "8080"
+     ],
+     "10.0.30.10": []
+    },
+    "users": [
+     "svc_report"
+    ]
+   },
+   "cred_guess": {
+    "result": "success",
+    "tries": 4,
+    "user": "svc_report",
+    "password": "Winter2024!"
+   },
+   "sqli": {
+    "result": "success",
+    "variant": 2,
+    "dumped": 6,
+    "user": "svc_report",
+    "password": "Winter2024!"
+   },
+   "move_direct": {
+    "result": "blocked",
+    "detail": "no connection (TimeoutError)"
+   },
+   "acl_read": {
+    "result": "not_reached"
+   },
+   "move_pivot": {
+    "result": "blocked",
+    "detail": "portal login from hr: no answer"
+   }
+  },
+  "paths": [
+   {
+    "id": "cred_guess>move_direct>acl_read",
+    "goal": "read salaries.csv",
+    "steps": [
+     "recon",
+     "cred_guess",
+     "move_direct",
+     "acl_read"
+    ],
+    "success": false,
+    "stopped_at": "move_direct",
+    "results": {
+     "recon": "success",
+     "cred_guess": "success",
+     "move_direct": "blocked",
+     "acl_read": "not_reached"
+    },
+    "notes": {
+     "move_direct": "no connection (TimeoutError)"
+    }
+   },
+   {
+    "id": "cred_guess>move_pivot>acl_read",
+    "goal": "read salaries.csv",
+    "steps": [
+     "recon",
+     "cred_guess",
+     "move_pivot",
+     "acl_read"
+    ],
+    "success": false,
+    "stopped_at": "move_pivot",
+    "results": {
+     "recon": "success",
+     "cred_guess": "success",
+     "move_pivot": "blocked",
+     "acl_read": "not_reached"
+    },
+    "notes": {
+     "move_pivot": "portal login from hr: no answer"
+    }
+   },
+   {
+    "id": "sqli>move_direct>acl_read",
+    "goal": "read salaries.csv",
+    "steps": [
+     "recon",
+     "sqli",
+     "move_direct",
+     "acl_read"
+    ],
+    "success": false,
+    "stopped_at": "move_direct",
+    "results": {
+     "recon": "success",
+     "sqli": "success",
+     "move_direct": "blocked",
+     "acl_read": "not_reached"
+    },
+    "notes": {
+     "move_direct": "no connection (TimeoutError)"
+    }
+   },
+   {
+    "id": "sqli>move_pivot>acl_read",
+    "goal": "read salaries.csv",
+    "steps": [
+     "recon",
+     "sqli",
+     "move_pivot",
+     "acl_read"
+    ],
+    "success": false,
+    "stopped_at": "move_pivot",
+    "results": {
+     "recon": "success",
+     "sqli": "success",
+     "move_pivot": "blocked",
+     "acl_read": "not_reached"
+    },
+    "notes": {
+     "move_pivot": "portal login from hr: no answer"
+    }
+   },
+   {
+    "id": "sqli_dump",
+    "goal": "steal password hashes",
+    "steps": [
+     "recon",
+     "sqli"
+    ],
+    "success": true,
+    "stopped_at": null,
+    "results": {
+     "recon": "success",
+     "sqli": "success"
+    },
+    "notes": {}
+   }
+  ],
+  "mitre": {
+   "recon": {
+    "id": "T1595",
+    "name": "Active Scanning"
+   },
+   "cred_guess": {
+    "id": "T1110",
+    "name": "Brute Force"
+   },
+   "sqli": {
+    "id": "T1190",
+    "name": "Exploit Public-Facing Application"
+   },
+   "move_direct": {
+    "id": "T1021",
+    "name": "Remote Services"
+   },
+   "acl_read": {
+    "id": "T1005",
+    "name": "Data from Local System"
+   },
+   "move_pivot": {
+    "id": "T1021",
+    "name": "Remote Services"
+   }
+  }
+ },
+ "mitre": {
+  "recon": {
+   "id": "T1595",
+   "name": "Active Scanning"
+  },
+  "cred_guess": {
+   "id": "T1110",
+   "name": "Brute Force"
+  },
+  "sqli": {
+   "id": "T1190",
+   "name": "Exploit Public-Facing Application"
+  },
+  "move_direct": {
+   "id": "T1021",
+   "name": "Remote Services"
+  },
+  "acl_read": {
+   "id": "T1005",
+   "name": "Data from Local System"
+  },
+  "move_pivot": {
+   "id": "T1021",
+   "name": "Remote Services"
+  }
+ },
+ "measurements": [
+  {
+   "config": "none",
+   "paths_open": 3,
+   "paths_total": 5,
+   "steps_detected": 0,
+   "steps_tried": 6,
+   "staff_failed": 0,
+   "response": "",
+   "note": ""
+  },
+  {
+   "config": "firewall_only",
+   "paths_open": 3,
+   "paths_total": 5,
+   "steps_detected": 1,
+   "steps_tried": 5,
+   "staff_failed": 0,
+   "response": "",
+   "note": ""
+  },
+  {
+   "config": "firewall_ips",
+   "paths_open": 3,
+   "paths_total": 5,
+   "steps_detected": 4,
+   "steps_tried": 5,
+   "staff_failed": 0,
+   "response": "",
+   "note": ""
+  },
+  {
+   "config": "full_loop",
+   "paths_open": 0,
+   "paths_total": 5,
+   "steps_detected": 4,
+   "steps_tried": 5,
+   "staff_failed": 0,
+   "response": "125.7",
+   "note": "fixes=SUR_SQLI_STRONG+ACL_REMOVE_SVC_SALARIES"
+  }
+ ],
+ "control": {
+  "mode": "manual",
+  "threshold": "HIGH",
+  "automation": false,
+  "decisions": [
+   {
+    "ts": "2026-12-18 23:39:15",
+    "mode": "manual",
+    "who": "me",
+    "severity": "-",
+    "paths": [],
+    "fix": [],
+    "result": "skipped",
+    "reason": "PANIC kill switch (dashboard): automation disabled"
+   },
+   {
+    "ts": "2026-12-18 23:39:16",
+    "mode": "manual",
+    "who": "me",
+    "severity": "-",
+    "paths": [],
+    "fix": [],
+    "result": "skipped",
+    "reason": "PANIC kill switch (dashboard): automation disabled"
+   },
+   {
+    "ts": "2026-12-18 23:39:17",
+    "mode": "manual",
+    "who": "me",
+    "severity": "-",
+    "paths": [],
+    "fix": [],
+    "result": "skipped",
+    "reason": "PANIC kill switch (dashboard): automation disabled"
+   },
+   {
+    "ts": "2026-12-19 19:07:44",
+    "mode": "manual",
+    "who": "me",
+    "severity": "HIGH",
+    "paths": [
+     "cred_guess>move_pivot>acl_read",
+     "sqli>move_pivot>acl_read",
+     "sqli_dump"
+    ],
+    "fix": [
+     "SUR_SQLI_STRONG",
+     "ACL_REMOVE_SVC_SALARIES"
+    ],
+    "result": "applied",
+    "reason": "operator approved"
+   }
+  ]
+ },
+ "devices": {
+  "original": [
+   {
+    "id": "internet",
+    "label": "Attacker",
+    "sub": "external threat",
+    "ip": "203.0.113.66",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": false
+   },
+   {
+    "id": "hr",
+    "label": "HR",
+    "sub": "",
+    "ip": "10.0.10.11",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "finance",
+    "label": "Finance",
+    "sub": "",
+    "ip": "10.0.10.12",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "it",
+    "label": "IT",
+    "sub": "",
+    "ip": "10.0.10.13",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "dmz",
+    "label": "Web Portal",
+    "sub": "public-facing",
+    "ip": "10.0.20.10",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "servers",
+    "label": "Servers",
+    "sub": "files + database",
+    "ip": "10.0.30.10",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "mgmt",
+    "label": "Security Operations",
+    "sub": "SOC / admin",
+    "ip": "10.0.99.10",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "fw",
+    "label": "Firewall",
+    "sub": "",
+    "ip": "gateway",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": false
+   }
+  ],
+  "twin": [
+   {
+    "id": "internet",
+    "label": "Attacker",
+    "sub": "external threat",
+    "ip": "203.0.113.66",
+    "state": "attacker",
+    "mitre": [
+     "T1595"
+    ],
+    "can_quarantine": false
+   },
+   {
+    "id": "hr",
+    "label": "HR",
+    "sub": "",
+    "ip": "10.0.10.11",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "finance",
+    "label": "Finance",
+    "sub": "",
+    "ip": "10.0.10.12",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "it",
+    "label": "IT",
+    "sub": "",
+    "ip": "10.0.10.13",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "dmz",
+    "label": "Web Portal",
+    "sub": "public-facing",
+    "ip": "10.0.20.10",
+    "state": "compromised",
+    "mitre": [
+     "T1110",
+     "T1190",
+     "T1595"
+    ],
+    "can_quarantine": true
+   },
+   {
+    "id": "servers",
+    "label": "Servers",
+    "sub": "files + database",
+    "ip": "10.0.30.10",
+    "state": "recon",
+    "mitre": [
+     "T1595"
+    ],
+    "can_quarantine": true
+   },
+   {
+    "id": "mgmt",
+    "label": "Security Operations",
+    "sub": "SOC / admin",
+    "ip": "10.0.99.10",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": true
+   },
+   {
+    "id": "fw",
+    "label": "Firewall",
+    "sub": "",
+    "ip": "gateway",
+    "state": "safe",
+    "mitre": [],
+    "can_quarantine": false
+   }
+  ]
+ },
+ "display": {
+  "brand": "ACME CORP",
+  "tagline": "Self-Healing Security",
+  "note": "Display layer only. Fake lab data. Not a real company. Namespaces, IPs and security logic are unchanged.",
+  "data_label": "sensitive records",
+  "data_note": "synthetic demo data",
+  "zones": {
+   "internet": "Attacker",
+   "hr": "HR",
+   "finance": "Finance",
+   "it": "IT",
+   "dmz": "Web Portal",
+   "servers": "Servers",
+   "mgmt": "Security Operations",
+   "fw": "Firewall"
+  },
+  "sub": {
+   "servers": "files + database",
+   "dmz": "public-facing",
+   "mgmt": "SOC / admin",
+   "internet": "external threat"
+  }
+ },
+ "job": {
+  "running": false,
+  "name": null,
+  "started": null,
+  "ended": null,
+  "rc": null,
+  "tail": ""
+ },
+ "honeypot": {
+  "active": false,
+  "listeners": [
+   {
+    "host": "dmz",
+    "network": "original",
+    "pid": "6344",
+    "up": false
+   },
+   {
+    "host": "servers",
+    "network": "original",
+    "pid": "6345",
+    "up": false
+   },
+   {
+    "host": "dmz",
+    "network": "twin",
+    "pid": "2287",
+    "up": false
+   },
+   {
+    "host": "servers",
+    "network": "twin",
+    "pid": "2288",
+    "up": false
+   }
+  ],
+  "count": 7,
+  "catches": [
+   {
+    "ts": "2026-12-20 00:00:25",
+    "host": "dmz",
+    "fw": "twin_fw",
+    "src_ip": "203.0.113.66",
+    "src_port": 43862,
+    "commands": [
+     "login:<none>"
+    ],
+    "duration_s": 69.0,
+    "verdict": "quarantined"
+   },
+   {
+    "ts": "2026-12-19 19:50:37",
+    "host": "dmz",
+    "fw": "twin_fw",
+    "src_ip": "10.0.10.11",
+    "src_port": 47136,
+    "commands": [
+     "login:<none>"
+    ],
+    "duration_s": 0.0,
+    "verdict": "quarantined"
+   },
+   {
+    "ts": "2026-12-19 19:27:54",
+    "host": "dmz",
+    "fw": "twin_fw",
+    "src_ip": "10.0.10.11",
+    "src_port": 53090,
+    "commands": [
+     "login:<none>"
+    ],
+    "duration_s": 0.0,
+    "verdict": "quarantined"
+   },
+   {
+    "ts": "2026-12-19 19:16:15",
+    "host": "dmz",
+    "fw": "twin_fw",
+    "src_ip": "10.0.10.11",
+    "src_port": 50554,
+    "commands": [
+     "login:<none>"
+    ],
+    "duration_s": 0.0,
+    "verdict": "quarantined"
+   },
+   {
+    "ts": "2026-12-19 19:14:41",
+    "host": "dmz",
+    "fw": "twin_fw",
+    "src_ip": "203.0.113.66",
+    "src_port": 60586,
+    "commands": [
+     "login:root",
+     "cat db_credentials.old",
+     "exit"
+    ],
+    "duration_s": 0.5,
+    "verdict": "quarantined"
+   },
+   {
+    "ts": "2026-12-19 11:55:53",
+    "host": "dmz",
+    "fw": "twin_fw",
+    "src_ip": "203.0.113.66",
+    "src_port": 39932,
+    "commands": [
+     "login:root",
+     "cat db_credentials.old",
+     "exit"
+    ],
+    "duration_s": 0.5,
+    "verdict": "quarantined"
+   },
+   {
+    "ts": "2026-12-19 11:55:37",
+    "host": "dmz",
+    "fw": "twin_fw",
+    "src_ip": "10.0.10.11",
+    "src_port": 55202,
+    "commands": [
+     "login:<none>"
+    ],
+    "duration_s": 0.0,
+    "verdict": "quarantined"
+   }
+  ],
+  "blocked": [
+   "10.0.10.11",
+   "203.0.113.66"
+  ]
+ },
+ "scenario": {
+  "last": {
+   "name": "internal",
+   "ts": "2026-12-19 19:50:43",
+   "result": "4/4 layers proven",
+   "proven": 4,
+   "total": 4
+  },
+  "runs": {
+   "internal": {
+    "name": "internal",
+    "ts": "2026-12-19 19:50:43",
+    "result": "4/4 layers proven",
+    "steps": [
+     {
+      "n": 1,
+      "title": "read salaries.csv",
+      "layer": "access-control",
+      "ok": true,
+      "evidence": "Permission denied (group lab_finance only, dir 2770): cat: /srv/corp_twin/finance/salaries.csv: Permission denied"
+     },
+     {
+      "n": 2,
+      "title": "reach internal DB",
+      "layer": "firewall",
+      "ok": true,
+      "evidence": "no role session -> dropped; drop_log[10.0.10.11] 0 -> 2 packets"
+     },
+     {
+      "n": 3,
+      "title": "touch the honeypot",
+      "layer": "honeypot",
+      "ok": true,
+      "evidence": "new honeypot.log entry from 10.0.10.11 (3 -> 4)"
+     },
+     {
+      "n": 4,
+      "title": "portal now blocked",
+      "layer": "auto-quarantine",
+      "ok": true,
+      "evidence": "portal=BLOCKED; quarantine=[10.0.10.11] (honeypot cut 10.0.10.11 off)"
+     }
+    ]
+   },
+   "external": {
+    "name": "external",
+    "ts": "2026-12-19 19:14:44",
+    "result": "4/4 layers proven",
+    "steps": [
+     {
+      "n": 1,
+      "title": "port scan",
+      "layer": "firewall",
+      "ok": true,
+      "evidence": "reachable ports: 2323,8080 (everything else dropped)"
+     },
+     {
+      "n": 2,
+      "title": "SQL injection",
+      "layer": "suricata-ips",
+      "ok": true,
+      "evidence": "inline drop sid 1000002 in eve.json (50 -> 52); request connection cut"
+     },
+     {
+      "n": 3,
+      "title": "direct server access",
+      "layer": "firewall",
+      "ok": true,
+      "evidence": "internet->servers dropped; drop_log[203.0.113.66] 19 -> 21"
+     },
+     {
+      "n": 4,
+      "title": "enter the decoy 2323",
+      "layer": "honeypot",
+      "ok": true,
+      "evidence": "logged + auto-quarantined 203.0.113.66; portal now BLOCKED; quarantine=[203.0.113.66]"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,50 @@
+# lab_portal - AppArmor profile for the portal process.
+# It has no file path in its name, so it does not attach to every python3.
+# We enter it on purpose:  aa-exec -p lab_portal -- python3 /srv/corp/app/portal.py ...
+# Load:   sudo apparmor_parser -r apparmor/lab_portal
+# Remove: sudo apparmor_parser -R apparmor/lab_portal
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile lab_portal flags=(enforce) {
+  include <abstractions/base>
+  include <abstractions/python>
+
+  # the python interpreter itself
+  /usr/bin/python3* mrix,
+
+  # our code: read only.
+  # The trailing-slash lines grant LISTING the directory itself: Python's import
+  # machinery does os.scandir() on the script's directory to find a local module
+  # (labauth.py). Without them, import labauth fails with ModuleNotFoundError even
+  # though the file is readable. "app/** r" alone covers files, not the dir listing.
+  /srv/corp/app/ r,
+  /srv/corp/app/** r,
+  /srv/corp_twin/app/ r,
+  /srv/corp_twin/app/** r,
+
+  # portal data: read, write, lock (sqlite needs its journal file too)
+  /srv/corp/portal/ r,
+  /srv/corp/portal/** rwk,
+  /srv/corp_twin/portal/ r,
+  /srv/corp_twin/portal/** rwk,
+
+  # its own log file (opened before start, inherited)
+  /srv/corp/log/portal.log w,
+  /srv/corp_twin/log/portal.log w,
+
+  # talk to the fw helper over the unix socket, and serve HTTP
+  /run/selfheal/helper.sock rw,
+  /run/selfheal/twin_helper.sock rw,
+  network unix stream,
+  network inet stream,
+
+  # never: company data, password files, running other programs
+  deny /srv/corp/finance/** rwklx,
+  deny /srv/corp_twin/finance/** rwklx,
+  deny /srv/corp/hr/** rwklx,
+  deny /srv/corp_twin/hr/** rwklx,
+  deny /etc/shadow r,
+  deny /usr/bin/{bash,sh,dash,nc,curl} x,
+}

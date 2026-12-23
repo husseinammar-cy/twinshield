@@ -1,0 +1,23 @@
+{
+  "brand": "ACME CORP",
+  "tagline": "Self-Healing Security",
+  "note": "Display layer only. Fake lab data. Not a real company. Namespaces, IPs and security logic are unchanged.",
+  "data_label": "sensitive records",
+  "data_note": "synthetic demo data",
+  "zones": {
+    "internet": "Attacker",
+    "hr": "HR",
+    "finance": "Finance",
+    "it": "IT",
+    "dmz": "Web Portal",
+    "servers": "Servers",
+    "mgmt": "Security Operations",
+    "fw": "Firewall"
+  },
+  "sub": {
+    "servers": "files + database",
+    "dmz": "public-facing",
+    "mgmt": "SOC / admin",
+    "internet": "external threat"
+  }
+}

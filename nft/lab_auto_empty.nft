@@ -1,0 +1,13 @@
+#!/usr/sbin/nft -f
+# lab_auto_empty.nft - the table that AUTOMATION owns (Stage 6).
+# It runs BEFORE lab_base (priority -10) and may only contain "drop" rules
+# made from fixed templates. An accept here cannot open anything, because
+# lab_base still has to accept the packet too.
+
+destroy table inet lab_auto
+
+table inet lab_auto {
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+    }
+}

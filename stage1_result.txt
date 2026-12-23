@@ -1,0 +1,107 @@
+----- network prefix '' -----
+PASS  namespace fw exists
+PASS  namespace internet exists
+PASS  namespace hr exists
+PASS  namespace finance exists
+PASS  namespace it exists
+PASS  namespace dmz exists
+PASS  namespace servers exists
+PASS  namespace mgmt exists
+PASS  fw ip_forward = 1
+PASS  internet -> gw 203.0.113.1
+PASS  hr -> gw 10.0.10.1
+PASS  dmz -> gw 10.0.20.1
+PASS  servers -> gw 10.0.30.1
+PASS  mgmt -> gw 10.0.99.1
+PASS  internet -> dmz portal
+PASS  hr -> servers
+PASS  finance -> dmz
+PASS  it -> mgmt
+PASS  mgmt -> internet
+PASS  hr -> finance (same zone, bridge)
+PASS  fw cannot reach 8.8.8.8
+PASS  fw cannot reach host gw 10.0.3.2
+PASS  fw cannot reach host eth1 10.0.3.15
+PASS  internet cannot reach 8.8.8.8
+PASS  internet cannot reach host gw 10.0.3.2
+PASS  internet cannot reach host eth1 10.0.3.15
+PASS  hr cannot reach 8.8.8.8
+PASS  hr cannot reach host gw 10.0.3.2
+PASS  hr cannot reach host eth1 10.0.3.15
+PASS  finance cannot reach 8.8.8.8
+PASS  finance cannot reach host gw 10.0.3.2
+PASS  finance cannot reach host eth1 10.0.3.15
+PASS  it cannot reach 8.8.8.8
+PASS  it cannot reach host gw 10.0.3.2
+PASS  it cannot reach host eth1 10.0.3.15
+PASS  dmz cannot reach 8.8.8.8
+PASS  dmz cannot reach host gw 10.0.3.2
+PASS  dmz cannot reach host eth1 10.0.3.15
+PASS  servers cannot reach 8.8.8.8
+PASS  servers cannot reach host gw 10.0.3.2
+PASS  servers cannot reach host eth1 10.0.3.15
+PASS  mgmt cannot reach 8.8.8.8
+PASS  mgmt cannot reach host gw 10.0.3.2
+PASS  mgmt cannot reach host eth1 10.0.3.15
+----- network prefix 'twin_' -----
+PASS  namespace twin_fw exists
+PASS  namespace twin_internet exists
+PASS  namespace twin_hr exists
+PASS  namespace twin_finance exists
+PASS  namespace twin_it exists
+PASS  namespace twin_dmz exists
+PASS  namespace twin_servers exists
+PASS  namespace twin_mgmt exists
+PASS  twin_fw ip_forward = 1
+PASS  twin_internet -> gw 203.0.113.1
+PASS  twin_hr -> gw 10.0.10.1
+PASS  twin_dmz -> gw 10.0.20.1
+PASS  twin_servers -> gw 10.0.30.1
+PASS  twin_mgmt -> gw 10.0.99.1
+PASS  twin_internet -> dmz portal
+PASS  twin_hr -> servers
+PASS  twin_finance -> dmz
+PASS  twin_it -> mgmt
+PASS  twin_mgmt -> internet
+PASS  twin_hr -> finance (same zone, bridge)
+PASS  twin_fw cannot reach 8.8.8.8
+PASS  twin_fw cannot reach host gw 10.0.3.2
+PASS  twin_fw cannot reach host eth1 10.0.3.15
+PASS  twin_internet cannot reach 8.8.8.8
+PASS  twin_internet cannot reach host gw 10.0.3.2
+PASS  twin_internet cannot reach host eth1 10.0.3.15
+PASS  twin_hr cannot reach 8.8.8.8
+PASS  twin_hr cannot reach host gw 10.0.3.2
+PASS  twin_hr cannot reach host eth1 10.0.3.15
+PASS  twin_finance cannot reach 8.8.8.8
+PASS  twin_finance cannot reach host gw 10.0.3.2
+PASS  twin_finance cannot reach host eth1 10.0.3.15
+PASS  twin_it cannot reach 8.8.8.8
+PASS  twin_it cannot reach host gw 10.0.3.2
+PASS  twin_it cannot reach host eth1 10.0.3.15
+PASS  twin_dmz cannot reach 8.8.8.8
+PASS  twin_dmz cannot reach host gw 10.0.3.2
+PASS  twin_dmz cannot reach host eth1 10.0.3.15
+PASS  twin_servers cannot reach 8.8.8.8
+PASS  twin_servers cannot reach host gw 10.0.3.2
+PASS  twin_servers cannot reach host eth1 10.0.3.15
+PASS  twin_mgmt cannot reach 8.8.8.8
+PASS  twin_mgmt cannot reach host gw 10.0.3.2
+PASS  twin_mgmt cannot reach host eth1 10.0.3.15
+----- twin isolation -----
+info  twin_fw peers: twin_dmz twin_finance twin_hr twin_internet twin_it twin_mgmt twin_servers 
+info  fw peers:      dmz finance hr internet it mgmt servers 
+PASS  all twin_fw peers are twin_ namespaces
+PASS  original fw has no twin_ peer
+PASS  original internet -> dmz fails while dmz is down
+PASS  twin internet -> twin dmz still works
+PASS  original internet -> dmz works again
+----- host safety -----
+PASS  host has no nic0/fw-*/br-users interfaces
+info  host ip_forward = 0 (the lab never changes it)
+info  host interfaces:
+      lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+      eth0             UP             08:00:27:1f:b7:23 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+      eth1             UP             08:00:27:7c:5c:e2 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+================================
+RESULT: 94 passed, 0 failed

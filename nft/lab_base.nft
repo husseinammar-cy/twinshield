@@ -1,0 +1,72 @@
+#!/usr/sbin/nft -f
+# lab_base.nft - the STATIC baseline firewall of one fw namespace.
+# Loaded by a human only:  ip netns exec fw nft -f nft/lab_base.nft
+# Automation NEVER edits this table's rules. It may only add/remove elements
+# of the sets below (the dynamic layer). A sha256 of the rules (scripts/base_hash.sh)
+# proves the rules did not change.
+
+# Start clean, but only for OUR table (never "flush ruleset").
+destroy table inet lab_base
+
+table inet lab_base {
+
+    # ---- dynamic layer: sets with timeouts (elements change, rules do not) ----
+    set role_hr      { type ipv4_addr; flags timeout; }   # logged-in HR clients
+    set role_finance { type ipv4_addr; flags timeout; }   # logged-in finance clients
+    set role_it      { type ipv4_addr; flags timeout; }   # logged-in IT clients
+    set admin_tmp    { type ipv4_addr; flags timeout; }   # temporary admin access
+    set quarantine   { type ipv4_addr; flags timeout; }   # blocked hosts
+
+    # Evidence: who hit the default drop, and how many packets (per source).
+    # Many drops from one source in a short time = a scan (Stage 5/6 reads this).
+    set drop_log { type ipv4_addr; size 4096; flags dynamic,timeout; timeout 10m; counter; }
+
+    # Allowed traffic goes here. Stage 2: accept. Stage 3: send to Suricata.
+    chain to_ips {
+        accept
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        # 1) Quarantine first: dropped before the IPS ever sees it.
+        ip saddr @quarantine counter drop
+        ip daddr @quarantine counter drop
+
+        # 2) Broken packets and spoofed lab addresses coming from the internet.
+        ct state invalid counter drop
+        iifname "fw-internet" ip saddr 10.0.0.0/8 counter drop
+
+        # 3) Established traffic ALSO goes through to_ips (no plain "accept"
+        #    here, or the IPS would only see the first packet).
+        ct state established,related jump to_ips
+
+        # 4) NEW connections: micro-segmentation between zones.
+        # internet + users -> portal only
+        iifname "fw-internet" oifname "fw-dmz" ip daddr 10.0.20.10 tcp dport 8080 jump to_ips
+        iifname "br-users"    oifname "fw-dmz" ip daddr 10.0.20.10 tcp dport 8080 jump to_ips
+        # users -> servers only after portal login (role sets)
+        iifname "br-users" oifname "fw-servers" ip saddr @role_hr      tcp dport 8000 jump to_ips
+        iifname "br-users" oifname "fw-servers" ip saddr @role_finance tcp dport { 8000, 5432 } jump to_ips
+        iifname "br-users" oifname "fw-servers" ip saddr @role_it      jump to_ips
+        # temporary admin access: like mgmt, but expires
+        ip saddr @admin_tmp jump to_ips
+        # mgmt (admin zone) may start connections to every zone
+        iifname "fw-mgmt" jump to_ips
+
+        # 5) Everything else: policy drop. Count it per source first.
+        update @drop_log { ip saddr } counter comment "default drop"
+    }
+
+    # Traffic TO the fw itself: only ping and replies.
+    chain input {
+        type filter hook input priority filter; policy drop;
+        iifname "lo" accept
+        ct state established,related accept
+        icmp type echo-request accept
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}

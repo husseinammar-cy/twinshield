@@ -1,0 +1,6 @@
+#!/usr/sbin/nft -f
+# ips_on.nft - send all allowed traffic (new AND established) to Suricata.
+# "queue num 0" WITHOUT "bypass" = FAIL-CLOSED: if Suricata is not running,
+# the kernel drops the packets instead of letting them pass uninspected.
+flush chain inet lab_base to_ips
+add rule inet lab_base to_ips queue num 0

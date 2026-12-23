@@ -1,0 +1,4 @@
+#!/usr/sbin/nft -f
+# ips_off.nft - allowed traffic is accepted without Suricata (Stage 2 behaviour).
+flush chain inet lab_base to_ips
+add rule inet lab_base to_ips accept

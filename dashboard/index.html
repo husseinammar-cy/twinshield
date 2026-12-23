@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACME CORP · SOC</title>
+<style>
+  :root{
+    --bg:#05080c; --bg2:#070b11; --panel:#0b1119; --panel2:#0e1521;
+    --line:#182434; --line2:#223246;
+    --ink:#c9d6e3; --dim:#6a7c90; --faint:#45566a;
+    --cyan:#2fd4de; --green:#39d39b; --amber:#e6b53c; --red:#ff5d6c; --violet:#9a8cff;
+    --gold:#d8b45a;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 78% -8%, rgba(47,212,222,.06), transparent 60%),
+      radial-gradient(900px 500px at 8% 108%, rgba(154,140,255,.05), transparent 55%),
+      var(--bg);
+    color:var(--ink); font-family:var(--mono); font-size:13px; line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.35;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px);}
+
+  header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,var(--bg2),transparent);position:sticky;top:0;z-index:50;backdrop-filter:blur(6px);}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-family:var(--sans);font-weight:800;
+    color:#05080c;background:linear-gradient(135deg,var(--gold),#b8923f);letter-spacing:-.04em;font-size:15px}
+  .brand .txt b{font-family:var(--sans);font-weight:800;letter-spacing:.14em;color:#eef4fb;font-size:15px}
+  .brand .txt small{display:block;color:var(--gold);letter-spacing:.26em;font-size:9.5px;margin-top:1px}
+  .spacer{flex:1}
+  .chips{display:flex;gap:9px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid var(--line);border-radius:4px;
+    background:var(--panel);font-size:11px;letter-spacing:.06em}
+  .chip .k{color:var(--faint)}.chip .v{color:var(--ink);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+  .dot.ok{background:var(--green);box-shadow:0 0 10px -1px var(--green);animation:pulse 2.4s infinite}
+  .dot.bad{background:var(--red);box-shadow:0 0 10px -1px var(--red)}
+  .dot.warn{background:var(--amber);box-shadow:0 0 10px -1px var(--amber)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes breach{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,93,108,.35),0 0 16px -6px rgba(255,93,108,.6)}50%{box-shadow:inset 0 0 0 1px rgba(255,93,108,.75),0 0 24px -3px rgba(255,93,108,.85)}}
+
+  .tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--bg2),transparent);
+    position:sticky;top:55px;z-index:40;backdrop-filter:blur(6px)}
+  .tab-btn{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--dim);background:none;border:0;
+    border-bottom:2px solid transparent;padding:12px 16px;cursor:pointer;transition:.12s}
+  .tab-btn:hover{color:var(--ink)}
+  .tab-btn.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+  main{padding:16px 20px 28px}
+  .pane{display:none}
+  .pane.active{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .panel{border:1px solid var(--line);border-radius:7px;background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden;min-width:0}
+  .panel>h2{margin:0;padding:10px 14px;font-size:11px;letter-spacing:.22em;color:var(--dim);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;text-transform:uppercase;background:rgba(255,255,255,.012)}
+  .panel>h2 .idx{color:var(--faint)}
+  .panel>h2 .right{margin-left:auto;color:var(--faint);letter-spacing:.1em;font-weight:400;text-transform:none}
+  .body{padding:14px}
+  #ops{grid-column:span 8}
+  #status{grid-column:span 4}
+  #devices{grid-column:span 8}
+  #alerts{grid-column:span 4}
+  #defense{grid-column:span 12}
+  #chain{grid-column:span 12}
+  #honeypot{grid-column:span 12}
+  #control{grid-column:span 12}
+  @media(max-width:1080px){.panel{grid-column:span 12!important}}
+
+  /* operations bar */
+  .ops{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .btn{font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:9px 15px;border-radius:5px;cursor:pointer;
+    border:1px solid var(--line2);background:#0c141e;color:var(--ink);transition:.12s;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{border-color:var(--cyan);color:#eaf3fb}
+  .btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line)}
+  .btn.go{border-color:rgba(47,212,222,.45);color:var(--cyan)}
+  .btn.heal{border-color:rgba(57,211,155,.45);color:var(--green)}
+  .btn.apply{border-color:rgba(216,180,90,.5);color:var(--gold)}
+  .btn.danger{border-color:rgba(255,93,108,.5);color:var(--red)}
+  .btn.danger:hover{background:rgba(255,93,108,.12);border-color:var(--red)}
+  .btn b{font-weight:700}
+  .btn .ico{font-size:13px}
+  .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+  .job{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim);min-width:0}
+  .spinner{width:13px;height:13px;border:2px solid var(--line2);border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}
+  .job .nm{color:var(--cyan);font-weight:600}
+  .job .rc.ok{color:var(--green)}.job .rc.bad{color:var(--red)}
+  .logbtn{color:var(--faint);text-decoration:underline;cursor:pointer}
+  pre.log{margin:10px 0 0;padding:10px 12px;background:#060a0f;border:1px solid var(--line);border-radius:5px;
+    max-height:190px;overflow:auto;font-size:11px;color:#9fb0c2;white-space:pre-wrap;display:none}
+
+  /* device grid */
+  .sides{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .side h3{margin:0 0 3px;font-size:11px;letter-spacing:.16em;color:var(--dim);display:flex;align-items:center;gap:8px}
+  .side .cap{color:var(--faint);font-size:10.5px;margin-bottom:10px;letter-spacing:.02em}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .dev{border:1px solid var(--line);border-left:3px solid var(--faint);border-radius:6px;padding:9px 11px;background:#0a0f17;position:relative}
+  .dev .nm{font-size:12px;font-weight:700;letter-spacing:.03em;color:#dce7f2;font-family:var(--sans)}
+  .dev .sub{font-size:9.5px;color:var(--faint);margin-top:1px}
+  .dev .ip{font-size:10px;color:var(--dim);margin-top:3px;font-family:var(--mono)}
+  .dev .st{position:absolute;top:9px;right:10px;font-size:8.5px;letter-spacing:.09em;color:var(--faint)}
+  .dev .tags{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
+  .dev .t{font-size:9px;color:var(--amber);border:1px solid rgba(230,181,60,.3);border-radius:3px;padding:1px 5px}
+  .dev .qbtn{margin-top:7px;font-size:9.5px;letter-spacing:.05em;padding:3px 8px;border-radius:4px;cursor:pointer;
+    border:1px solid var(--line2);background:#0c141e;color:var(--dim)}
+  .dev .qbtn:hover{border-color:var(--red);color:var(--red)}
+  .dev .qbtn.rel:hover{border-color:var(--green);color:var(--green)}
+  .dev.safe{border-left-color:var(--green)}
+  .dev.recon{border-left-color:var(--amber);background:#12100a}.dev.recon .st{color:var(--amber)}
+  .dev.compromised{border-left-color:var(--red);background:#140a0c;animation:breach 2.6s infinite}.dev.compromised .st{color:var(--red)}
+  .dev.attacker{border-left-color:var(--red);background:#140a0c}.dev.attacker .st{color:var(--red)}
+  .dev.quarantined{border-left-color:var(--faint);border-style:dashed;background:#0b0e13;opacity:.72}.dev.quarantined .st{color:var(--dim)}
+  .proof{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--faint);font-size:11px}
+  .proof b.ok{color:var(--green)}.proof b.bad{color:var(--red)}
+
+  /* control */
+  .modebox{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:#0a0f17;margin-bottom:12px}
+  .modebox .k{color:var(--dim);font-size:10.5px;letter-spacing:.08em}
+  .modebox .big{font-size:19px;font-weight:800;letter-spacing:.05em}
+  .modebox .meta{margin-left:auto;text-align:right;color:var(--faint);font-size:11px}
+  .mode-manual{color:var(--green)}.mode-auto{color:var(--red)}
+  .kv{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:11.5px}
+  .kv .k{color:var(--dim);letter-spacing:.05em}.kv .v{color:var(--ink)}
+  .lbl{margin:12px 0 4px;color:var(--dim);font-size:10.5px;letter-spacing:.08em}
+  .dec{font-size:11px;padding:6px 2px;border-bottom:1px dashed var(--line);display:flex;gap:8px;align-items:baseline}
+  .dec .ts{color:var(--faint);min-width:78px}.dec .who{color:var(--dim);min-width:34px}
+  .dec .r.applied{color:var(--green)}.dec .r.rolled_back{color:var(--red)}.dec .r.skipped{color:var(--faint)}.dec .r.verified{color:var(--amber)}
+
+  .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.mut{color:var(--faint)}
+  .stat{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px dashed var(--line)}
+  .stat:last-child{border-bottom:0}.stat .lab{color:var(--dim);letter-spacing:.07em;font-size:11px}
+  .big{font-size:14px;font-weight:700;letter-spacing:.03em}
+  .hashrow{font-size:10.5px;color:var(--faint);margin-top:3px}
+  .pill{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:11px;margin:2px 4px 2px 0;color:var(--ink)}
+  .pill.fix{border-color:rgba(57,211,155,.4);color:var(--green)}.pill.q{border-color:rgba(255,93,108,.45);color:var(--red)}
+
+  .path{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:10px;background:var(--bg2)}
+  .path:last-child{margin-bottom:0}.path .head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .badge{font-size:10px;letter-spacing:.12em;padding:3px 9px;border-radius:4px;font-weight:700}
+  .badge.open{background:rgba(255,93,108,.14);color:var(--red);border:1px solid rgba(255,93,108,.4)}
+  .badge.block{background:rgba(57,211,155,.12);color:var(--green);border:1px solid rgba(57,211,155,.35)}
+  .path .goal{color:var(--faint);font-size:11px;margin-left:auto}
+  .steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .step{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:4px;border:1px solid var(--line);font-size:11px;background:var(--panel)}
+  .step .mt{color:var(--violet);font-size:9.5px;letter-spacing:.04em}
+  .step .s{width:7px;height:7px;border-radius:50%}
+  .s.success{background:var(--red)}.s.untestable{background:var(--amber)}.s.blocked{background:var(--green)}.s.not_reached{background:var(--faint)}
+  .arrow{color:var(--faint)}
+  .note{color:var(--faint);font-size:11px;margin-top:8px;border-left:2px solid var(--line);padding-left:8px}
+
+  .layer{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .layer:last-child{border-bottom:0}.layer .name{font-size:12px;letter-spacing:.04em}
+  .layer .name small{display:block;color:var(--faint);font-size:10px;margin-top:2px}
+  .bars{display:flex;flex-direction:column;gap:6px}
+  .bar{display:flex;align-items:center;gap:9px;font-size:11px}
+  .bar .track{flex:1;height:7px;border-radius:999px;background:#0a0f17;border:1px solid var(--line);overflow:hidden}
+  .bar .fill{height:100%;border-radius:999px}.bar .n{width:48px;color:var(--dim);text-align:right}.bar .t{width:74px;color:var(--faint)}
+  .foot{color:var(--faint);font-size:11px;padding-top:10px;border-top:1px solid var(--line);margin-top:4px}
+  .empty{color:var(--faint);padding:18px 4px;font-size:12px}
+  .hl{outline:1px solid rgba(57,211,155,.35);border-radius:6px;background:rgba(57,211,155,.04)}
+
+  /* attack playback */
+  .twinwrap{position:relative}
+  svg.flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+  svg.flow polyline{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:5 5;opacity:.7;
+    filter:drop-shadow(0 0 4px rgba(255,93,108,.7))}
+  .flowdot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;z-index:5;pointer-events:none;
+    background:radial-gradient(circle,#fff,var(--red));box-shadow:0 0 14px 3px rgba(255,93,108,.9);
+    transition:left .85s cubic-bezier(.5,0,.2,1),top .85s cubic-bezier(.5,0,.2,1);opacity:0}
+  .flowdot.on{opacity:1}
+  .dev.anim-pending{border-left-color:var(--green)!important;background:#0a0f17!important;animation:none!important;opacity:.55}
+  .dev.anim-pending .tags{visibility:hidden}
+  @keyframes hit{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+  .dev.anim-hit{animation:hit .7s ease-out}
+
+  /* alerts */
+  .alerts-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .alert{flex:1;min-width:240px;display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:6px;
+    border:1px solid var(--line2);background:#0a0f17;font-size:12px;animation:slidein .35s ease}
+  @keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .alert .ico{font-size:14px}
+  .alert .tx{min-width:0}.alert .tx b{font-weight:700;letter-spacing:.04em}.alert .tx small{display:block;color:var(--faint);font-size:10px;margin-top:1px}
+  .alert .tm{margin-left:auto;color:var(--faint);font-size:10px;white-space:nowrap}
+  .alert.breach{border-color:rgba(255,93,108,.5)}.alert.breach .ico,.alert.breach b{color:var(--red)}
+  .alert.fix{border-color:rgba(57,211,155,.5)}.alert.fix .ico,.alert.fix b{color:var(--green)}
+  .alert.rollback{border-color:rgba(230,181,60,.5)}.alert.rollback .ico,.alert.rollback b{color:var(--amber)}
+  .alert.info{border-color:var(--line2)}
+  .noalert{color:var(--faint);font-size:12px;padding:6px 2px}
+
+  /* honeypot */
+  .hp-top{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .hp-stat{flex:1;min-width:150px;border:1px solid var(--line);border-radius:6px;padding:11px 13px;background:#0a0f17}
+  .hp-stat .k{color:var(--faint);font-size:10.5px;letter-spacing:.08em}
+  .hp-stat .v{font-size:17px;font-weight:700;margin-top:3px}
+  .hp-list{margin-top:4px}
+  .hp-list .li{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:5px 2px;border-bottom:1px dashed var(--line)}
+  .lbl{margin:14px 0 6px;color:var(--dim);font-size:10.5px;letter-spacing:.08em}
+  .catch{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:6px;padding:8px 11px;margin-bottom:8px;background:var(--bg2)}
+  .catch .r1{display:flex;gap:10px;align-items:baseline;font-size:12px;flex-wrap:wrap}
+  .catch .src{color:var(--red);font-weight:700}
+  .catch .host{color:var(--cyan)}.catch .meta{color:var(--faint);font-size:11px;margin-left:auto}
+  .catch .cmds{color:var(--dim);font-size:11px;margin-top:5px}
+  .vq{color:var(--red);font-weight:700}.vl{color:var(--amber)}
+
+  #toast{position:fixed;right:18px;bottom:18px;z-index:200;display:flex;flex-direction:column;gap:8px}
+  .tmsg{padding:10px 14px;border-radius:6px;border:1px solid var(--line2);background:#0c141e;font-size:12px;max-width:360px;
+    box-shadow:0 8px 24px -8px #000;animation:pulse .3s}
+  .tmsg.ok{border-color:rgba(57,211,155,.5)}.tmsg.bad{border-color:rgba(255,93,108,.5);color:#ffd4d9}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark" id="mark">N</div>
+    <div class="txt"><b id="brand">ACME CORP</b><small id="tagline">SELF-HEALING SECURITY</small></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab-btn active" data-tab="overview" onclick="showTab('overview')">OVERVIEW</button>
+  <button class="tab-btn" data-tab="network"  onclick="showTab('network')">NETWORK</button>
+  <button class="tab-btn" data-tab="defense"  onclick="showTab('defense')">DEFENSE</button>
+  <button class="tab-btn" data-tab="honeypot" onclick="showTab('honeypot')">HONEYPOT</button>
+  <button class="tab-btn" data-tab="control"  onclick="showTab('control')">CONTROL</button>
+  <button class="tab-btn" data-tab="scenario" onclick="showTab('scenario')">SCENARIOS</button>
+</nav>
+
+<main>
+  <!-- OVERVIEW -->
+  <div class="pane active" id="pane-overview">
+    <section class="panel" id="ops">
+      <h2><span class="idx">00</span> Operations <span class="right" id="scope-note">buttons run the project's own commands · localhost only</span></h2>
+      <div class="body">
+        <div class="ops">
+          <button class="btn go"   id="b-attack" onclick="act('attack')"><span class="ico">▶</span> Attack Twin</button>
+          <button class="btn heal" id="b-heal"   onclick="healClick()"><span class="ico">🛡</span> <span id="heal-label">Heal</span></button>
+          <button class="btn apply" id="b-apply" onclick="applyClick()"><span class="ico">✓</span> Apply to Production</button>
+          <div class="sep"></div>
+          <button class="btn" id="b-mode" onclick="modeToggle()">Mode: <b id="mode-label">—</b></button>
+          <button class="btn danger" id="b-panic" onclick="panicClick()"><span class="ico">☒</span> PANIC</button>
+          <div class="job" id="job"></div>
+        </div>
+        <pre class="log" id="joblog"></pre>
+        <div class="kv" style="margin-top:8px"><span class="k">Last scenario</span><span class="v" id="scenario-last"><span class="mut">no scenario run yet</span></span></div>
+      </div>
+    </section>
+    <section class="panel" id="status">
+      <h2><span class="idx">01</span> Live Status</h2>
+      <div class="body" id="status-body"><div class="empty">loading…</div></div>
+    </section>
+  </div>
+
+  <!-- NETWORK -->
+  <div class="pane" id="pane-network">
+    <section class="panel" id="devices">
+      <h2><span class="idx">02</span> Device Grid <span class="right">production ∥ digital twin (live)</span></h2>
+      <div class="body" id="devices-body"><div class="empty">loading…</div></div>
+    </section>
+    <section class="panel" id="alerts">
+      <h2><span class="idx">AL</span> Alerts <span class="right" id="alert-note">live · from attack.json + decisions.log</span></h2>
+      <div class="body" id="alerts-body"><div class="noalert">no alerts yet — run an attack or a heal.</div></div>
+    </section>
+  </div>
+
+  <!-- DEFENSE -->
+  <div class="pane" id="pane-defense">
+    <section class="panel" id="defense">
+      <h2><span class="idx">03</span> Defense Layers <span class="right">measurements.csv</span></h2>
+      <div class="body" id="defense-body"><div class="empty">loading…</div></div>
+    </section>
+    <section class="panel" id="chain">
+      <h2><span class="idx">04</span> Attack Kill-Chain <span class="right" id="chain-note"></span></h2>
+      <div class="body" id="chain-body"><div class="empty">loading…</div></div>
+    </section>
+  </div>
+
+  <!-- HONEYPOT -->
+  <div class="pane" id="pane-honeypot">
+    <section class="panel" id="honeypot">
+      <h2><span class="idx">05</span> Honeypot <span class="right">decoy admin server · trap</span></h2>
+      <div class="body" id="honeypot-body"><div class="empty">loading…</div></div>
+    </section>
+  </div>
+
+  <!-- CONTROL -->
+  <div class="pane" id="pane-control">
+    <section class="panel" id="control">
+      <h2><span class="idx">06</span> Control <span class="right">SOAR</span></h2>
+      <div class="body" id="control-body"><div class="empty">loading…</div></div>
+    </section>
+  </div>
+
+  <!-- SCENARIOS -->
+  <div class="pane" id="pane-scenario">
+    <section class="panel" id="scenario">
+      <h2><span class="idx">07</span> Scenarios <span class="right">real evidence · twin only · 4 steps each</span></h2>
+      <div class="body" id="scenario-body"><div class="empty">loading…</div></div>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+let LAST={}, POLLING=false;
+function showTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+name));
+}
+const STLABEL={safe:'SECURE',recon:'SCANNED',compromised:'BREACHED',quarantined:'QUARANTINED',attacker:'ATTACKER'};
+
+function toast(msg,ok){
+  const d=document.createElement('div'); d.className='tmsg '+(ok?'ok':'bad'); d.textContent=msg;
+  document.getElementById('toast').appendChild(d);
+  setTimeout(()=>d.remove(),4200);
+}
+
+/* ---- control actions ---- */
+async function act(action,arg){
+  try{
+    const r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,arg})});
+    const j=await r.json(); toast(j.message||action, j.ok);
+    if(j.job&&j.job.running){ if(!POLLING) pollJob(); }
+    setTimeout(load,300);
+  }catch(e){ toast('request failed: '+e,false); }
+}
+function healClick(){
+  const auto=(LAST.control||{}).mode==='auto';
+  if(auto){ if(confirm('AUTO mode: the loop may apply a fix to PRODUCTION by itself (severity ≥ threshold, staff tests must pass). Run it?')) act('heal'); }
+  else act('heal');   // manual = verify in twin only
+}
+function applyClick(){
+  if((LAST.control||{}).mode!=='manual'){ toast('Apply is for MANUAL mode (AUTO applies itself).',false); return; }
+  if(confirm('Apply the verified fix to the PRODUCTION network?\nThe staff-tests / auto-rollback safety gate still runs — a change that breaks staff tests is rolled back.')) act('apply');
+}
+function modeToggle(){
+  const cur=(LAST.control||{}).mode||'manual';
+  if(cur==='manual'){ if(confirm('Switch to AUTO mode?\nHigh-severity incidents will be fixed on PRODUCTION automatically (only if staff tests pass).')) act('mode','auto'); }
+  else act('mode','manual');
+}
+function panicClick(){ act('panic'); }
+function quar(dev){
+  const d=(LAST.devices&&LAST.devices.twin||[]).find(x=>x.id===dev);
+  const action=(d&&d.state==='quarantined')?'unquarantine':'quarantine';
+  act(action,dev);
+}
+
+async function pollJob(){
+  POLLING=true;
+  try{
+    const j=await (await fetch('/api/job?'+Date.now(),{cache:'no-store'})).json();
+    renderJob(j);
+    if(j.running){ setTimeout(pollJob,1500); }
+    else { POLLING=false; toast((j.name||'job')+' finished'+(j.rc===0?'':' (rc '+j.rc+')'), j.rc===0); load(); }
+  }catch(e){ POLLING=false; }
+}
+function renderJob(j){
+  const el=document.getElementById('job');
+  if(j&&j.running){ el.innerHTML=`<div class="spinner"></div><span>running <span class="nm">${esc(j.name)}</span> …</span>`; }
+  else if(j&&j.name){ el.innerHTML=`last: <span class="nm">${esc(j.name)}</span> <span class="rc ${j.rc===0?'ok':'bad'}">${j.rc===0?'done':'rc '+j.rc}</span> <span class="logbtn" onclick="toggleLog()">log</span>`;
+    document.getElementById('joblog').textContent=j.tail||''; }
+  else { el.innerHTML='<span class="mut">idle</span>'; }
+}
+function toggleLog(){ const p=document.getElementById('joblog'); p.style.display=p.style.display==='block'?'none':'block'; }
+
+/* ---- device grid ---- */
+function devCard(d,side){
+  const tags=(d.mitre||[]).map(t=>`<span class="t">${esc(t)}</span>`).join('');
+  let btn='';
+  if(side==='twin' && d.can_quarantine){
+    const rel=d.state==='quarantined';
+    btn=`<div class="qbtn ${rel?'rel':''}" onclick="quar('${d.id}')">${rel?'● Release':'⛔ Quarantine'}</div>`;
+  }
+  const idattr=side==='twin'?` id="dev-twin-${d.id}"`:'';
+  return `<div class="dev ${d.state}"${idattr}>
+    <div class="nm">${esc(d.label)}</div>${d.sub?`<div class="sub">${esc(d.sub)}</div>`:''}
+    <div class="ip">${esc(d.ip)}</div><div class="st">${STLABEL[d.state]||''}</div>
+    ${tags?`<div class="tags">${tags}</div>`:''}${btn}</div>`;
+}
+function drawDevices(data){
+  const dv=data.devices||{original:[],twin:[]};
+  const breached=(dv.twin||[]).filter(d=>d.state==='compromised').length;
+  const origClean=(dv.original||[]).every(d=>d.state==='safe'||d.state==='quarantined');
+  document.getElementById('devices-body').innerHTML=`
+    <div class="sides">
+      <div class="side"><h3><span class="dot ok"></span>PRODUCTION</h3>
+        <div class="cap">live bank network · the attacker can never reach it</div>
+        <div class="grid">${(dv.original||[]).map(d=>devCard(d,'orig')).join('')}</div></div>
+      <div class="side"><h3><span class="dot ${breached?'bad':'ok'}"></span>DIGITAL TWIN</h3>
+        <div class="cap">isolated attack sandbox · same addresses, no link to production</div>
+        <div class="twinwrap" id="twin-wrap">
+          <div class="flowdot" id="flowdot"></div>
+          <svg class="flow" id="flow"><polyline id="flowline" points=""></polyline></svg>
+          <div class="grid" id="twin-grid">${(dv.twin||[]).map(d=>devCard(d,'twin')).join('')}</div>
+        </div></div>
+    </div>
+    <div class="proof">${origClean
+      ? `Isolation holds: the twin shows <b class="bad">${breached}</b> breached device(s); production stays <b class="ok">all secure</b>.`
+      : `<span class="bad">production shows non-safe devices — check quarantine state</span>`}</div>`;
+}
+
+/* ---- animated attack playback (reads the REAL attack.json via data) ---- */
+let ANIM=false, lastEnded=null, firstData=true;
+const CHAIN_ORDER=['internet','dmz','hr','servers'];   // real kill-chain order
+function attackHops(data){
+  const by=Object.fromEntries(((data.devices||{}).twin||[]).map(d=>[d.id,d]));
+  const hops=[];
+  for(const id of CHAIN_ORDER){
+    const d=by[id]; if(!d) continue;
+    if(id!=='internet' && d.state==='safe') continue;    // device the attack never touched
+    hops.push(d);
+  }
+  return hops;
+}
+function devCenter(el,wrap){
+  const r=el.getBoundingClientRect(), w=wrap.getBoundingClientRect();
+  return {x:r.left-w.left+r.width/2, y:r.top-w.top+r.height/2};
+}
+function animateAttack(data){
+  const hops=attackHops(data);
+  if(hops.length<2){ return; }                           // nothing worth animating
+  ANIM=true;
+  const wrap=document.getElementById('twin-wrap');
+  const dot=document.getElementById('flowdot');
+  const line=document.getElementById('flowline');
+  if(!wrap||!dot||!line){ ANIM=false; return; }
+  line.setAttribute('points','');
+  hops.forEach(h=>{ const el=document.getElementById('dev-twin-'+h.id);
+    if(el){ el.classList.add('anim-pending'); } });
+  let i=0;
+  const step=()=>{
+    const h=hops[i], el=document.getElementById('dev-twin-'+h.id);
+    if(el){
+      el.classList.remove('anim-pending'); el.classList.add('anim-hit');
+      const c=devCenter(el,wrap);
+      dot.classList.add('on'); dot.style.left=c.x+'px'; dot.style.top=c.y+'px';
+      line.setAttribute('points',(line.getAttribute('points')+' '+c.x+','+c.y).trim());
+      if(h.state!=='attacker' && h.state!=='safe') pushBreachAlert(h);
+    }
+    i++;
+    if(i<hops.length){ setTimeout(step,1100); }
+    else { setTimeout(()=>{ dot.classList.remove('on');
+      document.querySelectorAll('.anim-pending').forEach(e=>e.classList.remove('anim-pending'));
+      ANIM=false; drawDevices(LAST); }, 1200); }
+  };
+  step();
+}
+
+function chip(k,v,cls){return `<div class="chip"><span class="dot ${cls}"></span><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`;}
+function drawChips(d){
+  const L=d.live||{},C=d.control||{};
+  document.getElementById('chips').innerHTML=
+    chip('MODE',(C.mode||'manual').toUpperCase(),C.mode==='auto'?'bad':'ok')+
+    chip('BASELINE',L.hash_ok?'MATCH':'MISMATCH',L.hash_ok?'ok':'bad')+
+    chip('IPS',L.suricata?'ACTIVE':'DOWN',L.suricata?'ok':'bad')+
+    chip('FIXES',(L.fixes&&L.fixes.length)||0,(L.fixes&&L.fixes.length)?'warn':'ok')+
+    chip('UPDATED',d.generated||'—','ok');
+}
+
+function drawControl(d){
+  const C=d.control||{}, b=document.getElementById('control-body');
+  const auto=C.mode==='auto';
+  const decs=(C.decisions||[]).slice().reverse();
+  b.innerHTML=`
+    <div class="modebox">
+      <div><div class="k">RESPONSE MODE</div><div class="big ${auto?'mode-auto':'mode-manual'}">${auto?'● AUTO':'● MANUAL'}</div></div>
+      <div class="meta">automation<br><b class="${auto?'bad':'mut'}">${auto?'ON':'OFF'}</b></div>
+    </div>
+    <div class="kv"><span class="k">Severity threshold</span><span class="v warn">${esc(C.threshold||'HIGH')}</span></div>
+    <div class="kv"><span class="k">Auto acts without asking</span><span class="v">${auto?('severity ≥ '+esc(C.threshold||'HIGH')):'never (asks first)'}</span></div>
+    <div class="kv"><span class="k">Hard safety rule</span><span class="v ok">rollback if any staff test fails</span></div>
+    <div class="lbl">RECENT DECISIONS</div>
+    ${decs.length?decs.map(x=>`<div class="dec"><span class="ts">${esc((x.ts||'').slice(5))}</span>
+      <span class="who">${esc(x.who||'')}</span><span>${esc((x.fix||[]).join('+')||'-')}</span>
+      <span class="r ${esc(x.result||'')}" style="margin-left:auto">${esc(x.result||'')}</span></div>`).join('')
+      :'<div class="mut" style="padding:8px 2px">no decisions yet</div>'}
+    <div class="lbl">RUN A SCENARIO (twin only · proves a layer · resets itself)</div>
+    <div class="ops">
+      <button class="btn go" onclick="act('scenario','internal')"><span class="ico">▶</span> Internal</button>
+      <button class="btn go" onclick="act('scenario','external')"><span class="ico">▶</span> External</button></div>
+    <div style="margin-top:14px"><button class="btn apply" onclick="act('report')"><span class="ico">⎙</span> Generate incident report</button></div>`;
+}
+
+function scLayerIco(layer){
+  return ({'firewall':'🧱','suricata-ips':'🧪','honeypot':'🍯','auto-quarantine':'⛔','access-control':'🔑'}[layer])||'🛡️';
+}
+function drawScenario(d){
+  const S=d.scenario||{}, last=S.last||{}, runs=S.runs||{};
+  const ol=document.getElementById('scenario-last');
+  if(ol) ol.innerHTML = last.name
+    ? `<b>${esc(last.name)}</b> — <span class="ok">${esc(last.result||'')}</span> <span class="mut">(${esc(last.ts||'')})</span>`
+    : '<span class="mut">no scenario run yet</span>';
+  const b=document.getElementById('scenario-body'); if(!b) return;
+  const busy=(d.job&&d.job.running&&String(d.job.name||'').startsWith('scenario'));
+  let html=`<div class="ops" style="margin-bottom:12px">
+      <button class="btn go" onclick="act('scenario','internal')" ${busy?'disabled':''}><span class="ico">▶</span> Run INTERNAL (employee ali)</button>
+      <button class="btn go" onclick="act('scenario','external')" ${busy?'disabled':''}><span class="ico">▶</span> Run EXTERNAL (attacker)</button>
+      ${busy?'<span class="mut">running… watch the Operations job line</span>':''}</div>`;
+  for(const nm of ['external','internal']){ const r=runs[nm]; if(!r) continue;
+    html+=`<div class="lbl">${esc(nm.toUpperCase())} · ${esc(r.ts||'')} · <span class="ok">${esc(r.result||'')}</span></div>`;
+    html+=(r.steps||[]).map(s=>`<div class="catch"><div class="r1">
+        <span class="src">step ${esc(s.n)}/4</span>
+        <span>${scLayerIco(s.layer)} ${esc(s.title)}</span>
+        <span class="mut">${esc(s.layer)}</span>
+        <span class="${s.ok?'vq':'vl'}" style="margin-left:auto">${s.ok?'✅ 🛡️ proven':'— not blocked'}</span></div>
+        <div class="cmds">${esc(s.evidence||'')}</div></div>`).join('');
+  }
+  if(!runs.internal && !runs.external)
+    html+='<div class="mut" style="padding:8px 2px">no scenario run yet — press a button above, or: sudo ./scripts/scenario.sh internal|external</div>';
+  b.innerHTML=html;
+}
+
+function drawHoneypot(d){
+  const H=d.honeypot||{}, b=document.getElementById('honeypot-body');
+  const up=(H.listeners||[]).filter(x=>x.up);
+  b.innerHTML=`
+    <div class="hp-top">
+      <div class="hp-stat"><div class="k">TRAP STATUS</div><div class="v ${H.active?'ok':'mut'}">${H.active?'● ACTIVE':'○ down'}</div></div>
+      <div class="hp-stat"><div class="k">LISTENERS</div><div class="v">${up.length}/${(H.listeners||[]).length}</div></div>
+      <div class="hp-stat"><div class="k">CONNECTIONS CAUGHT</div><div class="v ${H.count?'bad':''}">${H.count||0}</div></div>
+      <div class="hp-stat"><div class="k">AUTO-BLOCKED</div><div class="v ${(H.blocked||[]).length?'bad':''}">${(H.blocked||[]).length}</div></div>
+    </div>
+    <div class="lbl">DECOY SERVERS (port 2323 · fake data · any connection = attacker → auto-quarantine)</div>
+    <div class="hp-list">${(H.listeners||[]).length?(H.listeners||[]).map(x=>
+      `<div class="li"><span class="dot ${x.up?'ok':''}"></span><span class="host" style="color:var(--cyan)">${esc(x.host)}</span>
+       <span class="mut">${esc(x.network)}</span><span style="margin-left:auto" class="${x.up?'ok':'mut'}">${x.up?'listening':'down'}</span></div>`).join('')
+      :'<div class="mut" style="padding:6px 2px">not running — start: sudo ./scripts/stage8_honeypot.sh start</div>'}</div>
+    <div class="lbl">RECENT CATCHES (state/honeypot.log)</div>
+    ${(H.catches||[]).length?(H.catches||[]).map(cCatch).join(''):'<div class="mut" style="padding:6px 2px">no connections caught yet</div>'}
+    ${(H.blocked||[]).length?`<div class="lbl">ADDRESSES BLOCKED BY THE TRAP</div><div>${H.blocked.map(ip=>`<span class="pill q">${esc(ip)}</span>`).join('')}</div>`:''}`;
+}
+function cCatch(c){
+  const v=c.verdict==='quarantined';
+  return `<div class="catch"><div class="r1">
+    <span class="src">${esc(c.src_ip)}:${esc(c.src_port||'')}</span>
+    <span>→ <span class="host">${esc(c.host)}</span>:2323</span>
+    <span class="${v?'vq':'vl'}">${v?'QUARANTINED':'logged'}</span>
+    <span class="meta">${esc(c.ts)} · ${esc(c.duration_s)}s</span></div>
+    <div class="cmds">${esc((c.commands||[]).join('  ·  ')||'(no commands)')}</div></div>`;
+}
+
+function drawStatus(d){
+  const L=d.live||{}, b=document.getElementById('status-body');
+  const roles=d.roles||{}; const sess=Object.entries(roles).filter(([,v])=>v&&v.length);
+  const fixes=L.fixes||[], q=d.quarantine||[];
+  b.innerHTML=`
+    <div class="stat"><div><div class="lab">FIREWALL BASELINE</div>
+      <div class="hashrow">${esc(L.live_hash||'—')} vs ${esc(L.approved_hash||'—')}</div></div>
+      <div class="big ${L.hash_ok?'ok':'bad'}">${L.hash_ok?'✓ MATCH':'✕ DRIFT'}</div></div>
+    <div class="stat"><div class="lab">SURICATA IPS (inline)</div>
+      <div class="big ${L.suricata?'ok':'bad'}">${L.suricata?'● RUNNING':'● STOPPED'}</div></div>
+    <div class="stat"><div class="lab">APPLIED FIXES</div>
+      <div>${fixes.length?fixes.map(f=>`<span class="pill fix">${esc(f)}</span>`).join(''):'<span class="mut">none</span>'}</div></div>
+    <div class="stat"><div class="lab">ACTIVE SESSIONS</div>
+      <div>${sess.length?sess.map(([k,v])=>`<span class="pill">${esc(k.replace('role_',''))}:${v.length}</span>`).join(''):'<span class="mut">none</span>'}</div></div>
+    <div class="stat"><div class="lab">QUARANTINE (twin)</div>
+      <div>${q.length?q.map(ip=>`<span class="pill q">${esc(ip)}</span>`).join(''):'<span class="mut">none</span>'}</div></div>`;
+}
+
+function drawChain(d){
+  const b=document.getElementById('chain-body'); const A=d.attack||{}; const M=d.mitre||{};
+  const paths=A.paths||[];
+  if(!paths.length){b.innerHTML='<div class="empty">No attack recorded yet. Press <b>Attack Twin</b>, then wait for the refresh.</div>';return;}
+  const open=paths.filter(p=>p.success).length;
+  let html='';
+  for(const p of paths){
+    const steps=p.steps.map((s,i)=>{
+      const r=(p.results||{})[s]||'not_reached';
+      const mt=M[s]?`<span class="mt">${esc(M[s].id)}</span>`:'';
+      const sep=i<p.steps.length-1?'<span class="arrow">›</span>':'';
+      return `<div class="step"><span class="s ${r}"></span>${esc(s)}${mt}</div>${sep}`;
+    }).join('');
+    const note=(p.notes&&p.stopped_at&&p.notes[p.stopped_at])?`<div class="note">${esc(p.stopped_at)}: ${esc(p.notes[p.stopped_at])}</div>`:'';
+    html+=`<div class="path"><div class="head">
+      <span class="badge ${p.success?'open':'block'}">${p.success?'OPEN':'BLOCKED'}</span>
+      <b style="font-size:12px">${esc(p.id)}</b><span class="goal">${esc(p.goal||'')}</span></div>
+      <div class="steps">${steps}</div>${note}</div>`;
+  }
+  b.innerHTML=html;
+  document.getElementById('chain-note').textContent=`${open}/${paths.length} OPEN`;
+}
+
+function bar(val,total,color){const pct=total?Math.round(val/total*100):0;
+  return `<div class="track"><div class="fill" style="width:${pct}%;background:${color}"></div></div><span class="n">${val}/${total}</span>`;}
+const STORY={none:'no controls',firewall_only:'segmentation only',firewall_ips:'+ IPS detects',full_loop:'+ self-healing'};
+function drawDefense(d){
+  const b=document.getElementById('defense-body'); const m=d.measurements||[];
+  if(!m.length){b.innerHTML='<div class="empty">No measurements yet. Run <b>measure</b> (sudo python3 selfheal/measure.py).</div>';return;}
+  let html='';
+  for(const r of m){
+    const hl=r.config==='full_loop'?'hl':'';
+    html+=`<div class="layer ${hl}"><div class="name">${esc(r.config)}<small>${STORY[r.config]||''}</small></div>
+      <div class="bars">
+        <div class="bar"><span class="t">paths open</span>${bar(r.paths_open,r.paths_total,'#ff5d6c')}</div>
+        <div class="bar"><span class="t">detected</span>${bar(r.steps_detected,r.steps_tried,'#e6b53c')}</div>
+        <div class="bar"><span class="t">staff fail</span><div class="track"><div class="fill" style="width:${r.staff_failed?100:6}%;background:${r.staff_failed?'#ff5d6c':'#39d39b'}"></div></div><span class="n">${r.staff_failed}</span></div>
+      </div></div>`;
+  }
+  const full=m.find(x=>x.config==='full_loop');
+  html+=`<div class="foot">${full?`Self-healing closed <b style="color:var(--green)">${full.paths_total-full.paths_open}/${full.paths_total}</b> paths with <b style="color:var(--green)">${full.staff_failed} staff failures</b>${full.response?` in ${esc(full.response)}s`:''}.`:''}</div>`;
+  b.innerHTML=html;
+}
+
+function drawBrand(d){
+  const D=d.display||{};
+  if(D.brand){ document.getElementById('brand').textContent=D.brand; document.getElementById('mark').textContent=(D.brand[0]||'N'); document.title=D.brand+' · SOC'; }
+  if(D.tagline) document.getElementById('tagline').textContent=D.tagline.toUpperCase();
+  if(D.note) document.getElementById('scope-note').textContent=D.note;
+}
+function drawOps(d){
+  const C=d.control||{}; const auto=C.mode==='auto';
+  document.getElementById('mode-label').textContent=(C.mode||'manual').toUpperCase();
+  document.getElementById('b-mode').className='btn '+(auto?'danger':'');
+  document.getElementById('heal-label').textContent=auto?'Heal (auto-apply)':'Heal (verify twin)';
+  const apply=document.getElementById('b-apply'); apply.disabled=!!auto;
+  const busy=(d.job&&d.job.running);
+  for(const id of ['b-attack','b-heal']) document.getElementById(id).disabled=busy;
+  if(auto) apply.disabled=true; else apply.disabled=busy;
+  renderJob(d.job||{});
+}
+
+/* ---- alerts (from real attack.json + decisions.log) ---- */
+let ALERTS=[], seenDec=new Set();
+function renderAlerts(){
+  const b=document.getElementById('alerts-body');
+  if(!ALERTS.length){ b.innerHTML='<div class="noalert">no alerts yet — run an attack or a heal.</div>'; return; }
+  b.innerHTML='<div class="alerts-row">'+ALERTS.slice(0,6).map(a=>
+    `<div class="alert ${a.kind}"><span class="ico">${a.ico}</span><div class="tx"><b>${esc(a.title)}</b><small>${esc(a.sub)}</small></div><span class="tm">${esc(a.tm)}</span></div>`
+  ).join('')+'</div>';
+}
+function addAlert(kind,ico,title,sub,silent){
+  ALERTS.unshift({kind,ico,title,sub,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+  if(ALERTS.length>30) ALERTS.pop();
+  renderAlerts();
+  if(!silent) toast(title, kind!=='breach'&&kind!=='rollback');
+}
+function pushBreachAlert(d,silent){
+  const m=(d.mitre||[]).join(' / ');
+  addAlert('breach','⚠','ALERT: breach detected on '+d.label,(m?m+' · ':'')+'digital twin (isolated)',silent);
+}
+let seenHp=new Set();
+function checkHoneypotAlerts(data){
+  for(const c of ((data.honeypot||{}).catches||[])){
+    const key=(c.ts||'')+'|'+(c.src_ip||'')+'|'+(c.src_port||'');
+    if(seenHp.has(key)) continue; seenHp.add(key);
+    if(firstData) continue;
+    const v=c.verdict==='quarantined';
+    addAlert(v?'breach':'rollback','🍯','HONEYPOT: '+(c.src_ip||'?')+' hit the decoy on '+(c.host||'?'),
+      v?('auto-quarantined · '+((c.commands||[]).length)+' cmd(s)'):'logged',false);
+  }
+}
+function checkDecisionAlerts(data){
+  for(const x of ((data.control||{}).decisions||[])){
+    const key=(x.ts||'')+'|'+(x.result||'')+'|'+((x.fix||[]).join('+'));
+    if(seenDec.has(key)) continue; seenDec.add(key);
+    if(firstData) continue;                                  // don't flood the panel on first load
+    const fix=(x.fix||[]).join(' + ')||'(none)';
+    if(x.result==='applied') addAlert('fix','✓','FIX APPLIED: '+fix,(x.severity||'')+' · by '+(x.who||'')+' · production patched');
+    else if(x.result==='rolled_back') addAlert('rollback','↺','ROLLED BACK: '+fix,'staff tests failed → safe rollback');
+  }
+}
+
+async function load(){
+  try{
+    const d=await (await fetch('data.json?'+Date.now(),{cache:'no-store'})).json();
+    LAST=d;
+    drawBrand(d); drawOps(d); drawChips(d); drawControl(d); drawChain(d); drawStatus(d); drawDefense(d); drawHoneypot(d); drawScenario(d);
+    if(!ANIM) drawDevices(d);                                // never rebuild the grid mid-animation
+    checkHoneypotAlerts(d);
+    const ended=(d.attack||{}).ended||null;
+    if(ended!==lastEnded){
+      lastEnded=ended;
+      if(!firstData && ended && !ANIM) animateAttack(d);     // a NEW attack just finished -> play it
+    }
+    if(firstData){                                           // seed the alert panel from current state (no toast)
+      for(const dev of ((d.devices||{}).twin||[])) if(dev.state==='compromised') pushBreachAlert(dev,true);
+    }
+    checkDecisionAlerts(d);
+    firstData=false;
+  }catch(e){ document.getElementById('status-body').innerHTML='<div class="empty bad">could not load data.json</div>'; }
+}
+load(); setInterval(()=>{ if(!POLLING && !ANIM) load(); },6000);
+</script>
+</body>
+</html>

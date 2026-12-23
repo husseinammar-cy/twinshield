@@ -1,0 +1,17 @@
+# local.rules - our own small rule set. One rule per line.
+# Format: action proto src sport -> dst dport (options; sid:N; rev:N;)
+
+# 1) Recon: many new TCP connections (SYN) from one source in 10 s.
+#    (Blocked SYNs never reach Suricata; the firewall drop_log set counts those.)
+alert tcp any any -> $HOME_NET any (msg:"LAB recon: many SYN from one source"; flow:stateless; flags:S,12; threshold:type both, track by_src, count 10, seconds 10; classtype:attempted-recon; sid:1000001; rev:1;)
+
+# 2) SQL injection: "union select" in the URL of a request to the portal.
+#    Stage 3 shows this rule as "alert" first (local_alert.rules), then as "drop".
+drop http any any -> $DMZ_NET 8080 (msg:"LAB SQLi: union select in URI"; flow:to_server,established; http.uri; content:"union select"; nocase; classtype:web-application-attack; sid:1000002; rev:1;)
+
+# 3) Password guessing: more than 3 login POSTs from one source in 60 s.
+alert http any any -> $DMZ_NET 8080 (msg:"LAB brute force: many logins from one source"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/login"; detection_filter:track by_src, count 3, seconds 60; classtype:attempted-user; sid:1000003; rev:1;)
+
+# 4) Movement: an admin-shell login to the servers zone from outside mgmt.
+#    (Admins should use the mgmt zone. IT logins from users zone also alert: review them.)
+alert tcp !10.0.99.0/24 any -> $SERVERS_NET 2222 (msg:"LAB movement: admin shell login from outside mgmt"; flow:to_server,established; content:"LOGIN"; startswith; classtype:policy-violation; sid:1000004; rev:2;)

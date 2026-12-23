@@ -1,0 +1,119 @@
+try  1/20: SLOW ok=yes  494 ms, 3 pings
+    first failed ping said: (no reply, no error = silent drop)
+    state right after up:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz INCOMPLETE 
+      dmz ARP    : 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+    state at first failure:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz INCOMPLETE 
+      dmz ARP    : 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+    state now:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz lladdr 7a:0e:b3:41:2c:a9 REACHABLE 
+      dmz ARP    : 10.0.20.1 dev nic0 lladdr b2:bd:8f:ea:a6:25 DELAY 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+try  2/20: SLOW ok=yes  646 ms, 2 pings
+    first failed ping said: (no reply, no error = silent drop)
+    state right after up:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz INCOMPLETE 
+      dmz ARP    : 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+    state at first failure:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz INCOMPLETE 
+      dmz ARP    : 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+    state now:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz lladdr 7a:0e:b3:41:2c:a9 REACHABLE 
+      dmz ARP    : 10.0.20.1 dev nic0 lladdr b2:bd:8f:ea:a6:25 DELAY 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+try  3/20: SLOW ok=yes  547 ms, 3 pings
+    first failed ping said: (no reply, no error = silent drop)
+    state right after up:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz INCOMPLETE 
+      dmz ARP    : 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+    state at first failure:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz INCOMPLETE 
+      dmz ARP    : 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+    state now:
+      dmz nic0   : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      fw fw-dmz  : <BROADCAST,MULTICAST,UP,LOWER_UP> state UP 
+      qdisc      : fw-dmz=noqueue  nic0=noqueue
+      fw ARP     : 10.0.20.10 dev fw-dmz lladdr 7a:0e:b3:41:2c:a9 REACHABLE 
+      dmz ARP    : 10.0.20.1 dev nic0 lladdr b2:bd:8f:ea:a6:25 DELAY 
+      dmz routes : default via 10.0.20.1 dev nic0 ;10.0.20.0/24 dev nic0 proto kernel scope link src 10.0.20.10 ;
+try  4/20: SLOW ok=yes  504 ms, 4 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try  5/20: SLOW ok=yes  502 ms, 4 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try  6/20: SLOW ok=yes  494 ms, 4 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try  7/20: OK   175 ms (first ping)
+try  8/20: SLOW ok=yes  237 ms, 2 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try  9/20: SLOW ok=yes  707 ms, 3 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 10/20: SLOW ok=yes 1117 ms, 6 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 11/20: SLOW ok=yes  505 ms, 2 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 12/20: SLOW ok=yes  371 ms, 3 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 13/20: SLOW ok=yes  495 ms, 3 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 14/20: SLOW ok=yes  498 ms, 3 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 15/20: SLOW ok=yes 1020 ms, 6 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 16/20: SLOW ok=yes  513 ms, 4 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 17/20: OK   512 ms (first ping)
+try 18/20: SLOW ok=yes  539 ms, 2 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 19/20: SLOW ok=yes  522 ms, 2 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+try 20/20: SLOW ok=yes  512 ms, 2 pings
+    first failed ping said: (no reply, no error = silent drop)
+    fw ARP right after up:  10.0.20.10 dev fw-dmz INCOMPLETE 
+================================
+slow tries: 18 / 20
+ARP timers on fw-dmz: retrans_time_ms=1000 mcast_solicit=3
