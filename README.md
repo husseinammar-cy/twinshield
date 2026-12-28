@@ -1,3 +1,7 @@
+<!-- banner -->
+<p align="center"><img src="docs/banner.svg" alt="TwinShield" width="100%"></p>
+<!-- /banner -->
+
 <div align="center">
 
 # 🛡️ TwinShield
